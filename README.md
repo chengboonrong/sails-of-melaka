@@ -5,6 +5,8 @@ Static site data and logic. No dependencies or build step.
 Edit `site-data.js` to post an update: add an object to `SITE.updates` with
 `date` (`YYYY-MM-DD`), `title` and `body`. Use a real calendar date. Updates
 appear newest first; invalid dates are skipped and text is HTML-escaped.
+Also add the same update to `#updates-list` in `index.html`, so it shows
+when the script cannot run; the tests fail until the two match.
 
 Add HTTPS URLs to `SITE.links`: `beta`, `appStore`, `googlePlay`, `discord`,
 `x` or `youtube`. Whitespace is trimmed; other protocols are ignored. Store

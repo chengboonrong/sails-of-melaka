@@ -1054,7 +1054,6 @@ button {
 #hero-action a + a { margin-left: 12px; }
 .footer-img-wrap img { object-position: right top; }
 .trailer-frame iframe { width: 100%; height: 100%; border: none; }
-#updates-list > noscript { display: contents; }
 
 #hero-action:has(a) { padding: 0; }
 #hero-action a { display: inline-flex; align-items: center; align-self: stretch; padding: 0 22px; }

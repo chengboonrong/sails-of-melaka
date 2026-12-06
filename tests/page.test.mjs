@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { SITE } from '../site-data.js';
+import { renderUpdates } from '../site.js';
 
 const read = name => existsSync(name) ? readFileSync(name, 'utf8') : '';
 const html = read('index.html');
@@ -57,7 +59,7 @@ test('page exposes slots, metadata and safe static fallbacks', () => {
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /<section[^>]*id="trailer"[^>]*hidden/);
   assert.match(html, /data-trailer-play/);
-  assert.match(html, /<noscript>[\s\S]*Gamepad support[\s\S]*The Chapter One preview is playable end to end[\s\S]*Direction set/);
+  assert.match(html, /id="updates-list">[\s\S]*Gamepad support[\s\S]*The Chapter One preview is playable end to end[\s\S]*Direction set/);
   assert.match(html, /<script type="module" src="site.js"><\/script>/);
 });
 
@@ -81,6 +83,12 @@ test('illustrations only tell the story; how-it-plays panels show the real game'
   assert.deepEqual(clips, ['assets/gp-clip-1.mp4', 'assets/gp-clip-3.mp4']);
   assert.equal(features.match(/work-in-progress build/g)?.length, 2, 'each panel says it is not final art');
   for (const n of [1, 2, 3, 4]) assert.equal(html.split(`gp-clip-${n}.mp4`).length - 1, 1, `clip ${n} appears once`);
+});
+
+test('updates are in the HTML, so they show even when the script cannot run, and match site-data.js', () => {
+  const list = html.match(/id="updates-list">([\s\S]*?)\n    <\/div>/)[1];
+  assert.ok(!list.includes('noscript'));
+  assert.equal(list.replace(/\s*\n\s*/g, ''), renderUpdates(SITE.updates), 'index.html updates out of date: copy them from site-data.js');
 });
 
 test('work-in-progress gameplay section: labelled loops and stills that exist and stay small', () => {
