@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sails of Melaka</title>
+  <meta name="description" content="Sails of Melaka is a 3D musou action game for iOS and Android, set in 15th–16th century Melaka and its spirit world." />
+  <meta property="og:title" content="Sails of Melaka" />
+  <meta property="og:description" content="Sails of Melaka is a 3D musou action game for iOS and Android, set in 15th–16th century Melaka and its spirit world." />
+  <meta property="og:image" content="https://chengboonrong.github.io/sails-of-melaka/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Melaka harbour at night with a glowing shadow-puppet lantern" />
+  <meta property="og:url" content="https://chengboonrong.github.io/sails-of-melaka/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://chengboonrong.github.io/sails-of-melaka/assets/og.jpg" />
+  <link rel="canonical" href="https://chengboonrong.github.io/sails-of-melaka/" />
+  <link rel="icon" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hero -->
+  <header class="hero" id="hero">
+    <img
+      class="hero-bg"
+      src="assets/title.webp"
+      data-img="0"
+      alt="Rain-soaked Melaka harbour at night, with ships, waterfront buildings and a glowing shadow-puppet lantern" width="1600" height="800"
+    />
+    <div class="hero-center">
+      <div class="wordmark" role="img" aria-label="Sails of Melaka">
+        SAILS<span class="sc">OF</span>MELAKA
+      </div>
+      <svg class="emblem" role="img" viewBox="0 0 50 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sails of Melaka emblem">
+        <path d="M25 4L30 14L25 20L20 14L25 4Z" stroke="#d7a42b" stroke-width="1.75" stroke-linejoin="round" />
+        <path d="M16 22C20 19 30 19 34 22L38 38L25 46L12 38L16 22Z" stroke="#d7a42b" stroke-width="1.75" stroke-linejoin="round" />
+        <path d="M25 20V68" stroke="#b8861f" stroke-width="1.25" />
+        <path d="M18 44L14 70L25 76L36 70L32 44" stroke="#d7a42b" stroke-width="1.75" stroke-linejoin="round" />
+        <path d="M10 30L4 36L12 42" stroke="#b8861f" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M40 30L46 36L38 42" stroke="#b8861f" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div class="beta-wrap">
+        <div class="beta-btn" id="hero-action"><span>Beta coming soon</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Intro -->
+  <section class="intro" id="intro" data-reveal>
+    <div class="intro-grid">
+      <div class="intro-img-wrap">
+        <img loading="lazy" decoding="async"
+          src="assets/intro_2.webp"
+          data-img="1"
+          alt="Ghost fleet beneath a glowing green rift in a stormy sea" width="826" height="462"
+        />
+      </div>
+      <div class="intro-copy">
+        <h1 class="intro-heading">
+          <span class="line-clip"><span class="line-inner">Sails of Melaka is an action</span></span>
+          <span class="line-clip"><span class="line-inner">musou game with a unique take</span></span>
+          <span class="line-clip"><span class="line-inner">on shadow puppets.</span></span>
+        </h1>
+        <div class="intro-paragraphs">
+          <p>Sails of Melaka is a 3D landscape musou action game for iOS and Android, set in 15th–16th century Melaka, a port city at the crossroads of the East. On a monsoon night a rift opens in the sea, and the spirit world, Alam Ghaib, spills into the harbour.</p>
+          <p>Drawing on the Malay Annals and Southeast Asian folklore, you fight across the harbour: the customs house, the market, the shadow-puppet theatre and the mangrove boardwalk, all the way to the palace's outer gate.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner -->
+  <section class="banner" id="banner">
+    <img loading="lazy" decoding="async"
+      id="bannerImg"
+      src="assets/intro_1.webp"
+      data-img="2"
+      alt="Dock workers hauling a mooring rope beside a wooden ship in the rain" width="826" height="462"
+    />
+  </section>
+
+  <!-- Slogan -->
+  <section class="slogan-section" id="slogan" data-reveal>
+    <div class="slogan">
+      <span class="bracket bracket-left">[</span>Hordes of enemies?<span class="bracket bracket-right">]</span>
+    </div>
+  </section>
+
+  <!-- Feature Panels -->
+  <section class="features">
+    <article class="feature-panel" id="feature1" data-reveal>
+      <div class="feature-copy">
+        <h2>Cut through hordes of<br />shadow puppet soldiers</h2>
+        <p>Hundreds of shadow-puppet soldiers on screen at once. Chain light and charged attacks to knock them down by the dozen.</p>
+      </div>
+      <div class="feature-media">
+        <img loading="lazy" decoding="async"
+          src="assets/intro_5.webp"
+          data-img="3"
+          alt="Armed men sheltering beneath a lantern-lit canopy beside Melaka harbour" width="826" height="462"
+        />
+      </div>
+    </article>
+
+    <article class="feature-panel is-mirrored" id="feature2" data-reveal>
+      <div class="feature-media">
+        <img loading="lazy" decoding="async"
+          src="assets/intro_4.webp"
+          data-img="4"
+          alt="Two men in traditional dress speaking beneath a shadow-puppet arch in the rain" width="826" height="462"
+        />
+      </div>
+      <div class="feature-copy">
+        <h2>Face enemy commanders and<br />bosses in 1-on-1 duels</h2>
+        <p>Read their attacks, break their posture and execute them. A perfect dodge slows time for a counter, and the musou finisher sweeps away the soldiers around you.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Selling Points -->
+  <section class="selling-points container">
+    <h2 class="selling-heading">
+      A new take on the musou genre, with a world<br />full of Malay and Southeast Asian folklore.
+    </h2>
+    <div class="cards-grid" id="cardsGrid" data-reveal>
+      <article class="sp-card">
+        <div>
+          <div class="sp-kicker">CHAPTER-BASED RELEASE</div>
+          <h3 class="sp-title">Released chapter by chapter, starting with Chapter One</h3>
+        </div>
+        <div class="sp-strip">
+          <img loading="lazy" decoding="async"
+            src="assets/intro_3.webp"
+            data-img="5"
+            alt="Guards and families gathering along the rain-soaked harbour below the palace" width="826" height="462"
+          />
+        </div>
+      </article>
+
+      <article class="sp-card is-right">
+        <div>
+          <div class="sp-kicker">NO GACHA</div>
+          <h3 class="sp-title">No gacha. Your saves stay on your device.</h3>
+        </div>
+        <div class="sp-strip">
+          <img loading="lazy" decoding="async"
+            src="assets/ending_1.webp"
+            data-img="6"
+            alt="A man lighting a street lantern as people gather at the harbour at sunset" width="826" height="462"
+          />
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Closing Banner -->
+  <section class="closing-banner">
+    <img loading="lazy" decoding="async"
+      src="assets/ending_2.webp"
+      data-img="7"
+      alt="People on the quay welcoming families arriving in a small boat at sunset" width="826" height="462"
+    />
+  </section>
+
+  <!-- Trailer -->
+  <section class="trailer-section container" id="trailer" hidden>
+    <div class="trailer-label-row">
+      <span class="trailer-rule" aria-hidden="true"></span>
+      <span class="trailer-label">TRAILER</span>
+      <span class="trailer-rule" aria-hidden="true"></span>
+    </div>
+    <div class="trailer-frame">
+      <img loading="lazy" decoding="async"
+        src="assets/title.webp"
+        data-img="8"
+        alt="Melaka harbour at night beneath storm clouds and a glowing lantern" width="1600" height="800"
+      />
+      <button type="button" class="watch-trailer-btn" id="watchTrailerBtn" data-trailer-play>
+        <span class="watch-trailer-text">WATCH TRAILER</span>
+        <svg class="play-triangle" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <polygon points="3,2 14,8 3,14" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Development -->
+  <section class="development container" id="updates">
+    <h2 class="dev-heading">Development updates</h2>
+    <p class="dev-sub">News from the build, newest first.</p>
+    <div class="team-grid" id="updates-list">
+      <noscript>
+<article class="update"><time datetime="2026-12-06">6 Dec 2026</time><h3>Gamepad support</h3><p>Chapter One now plays with a gamepad as well as touch.</p></article>
+<article class="update"><time datetime="2026-12-05">5 Dec 2026</time><h3>The Chapter One preview is playable end to end</h3><p>Three waves at the docks, the market, the outer gate and the duel with Sang Kelembai, closing on the fleet's return to harbour.</p></article>
+<article class="update"><time datetime="2026-12-04">4 Dec 2026</time><h3>Direction set</h3><p>Sails of Melaka will be released chapter by chapter, with no gacha. Each run is aiming for six to eight minutes.</p></article>
+      </noscript>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-img-wrap">
+          <img loading="lazy" decoding="async"
+            src="assets/title.webp"
+            data-img="12"
+            alt="A glowing shadow-puppet lantern overlooking Melaka harbour at night" width="1600" height="800"
+          />
+        </div>
+        <p class="newsletter-line">Sails of Melaka is in development for iOS and Android.</p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#updates">DEVELOPMENT UPDATES</a></li>
+      </ul>
+
+      <div class="footer-links" id="follow" hidden></div>
+    </div>
+
+    <div class="legal-row">
+      <span class="legal-copy">© 2026 Sails of Melaka</span>
+      <span class="legal-copy">A fantasy adaptation inspired by the history of Malaysia and the Malay Annals.</span>
+      <span class="legal-copy">Artwork: concept art made for this project with OpenAI image tools.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="site.js"></script>
+</body>
+</html>

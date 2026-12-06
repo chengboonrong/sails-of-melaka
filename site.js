@@ -1,7 +1,7 @@
 import { SITE } from './site-data.js';
 
 export function normalizeUrl(value = '') {
-  const url = value.trim();
+  const url = String(value ?? '').trim();
   return url.startsWith('https://') ? url : '';
 }
 
@@ -22,7 +22,7 @@ export function heroAction(links) {
 }
 
 export function trailerEmbedUrl(value) {
-  const input = value.trim();
+  const input = String(value ?? '').trim();
   const validId = /^[A-Za-z0-9_-]{11}$/;
   let id = input;
   if (!validId.test(id)) {
@@ -44,13 +44,14 @@ export function trailerEmbedUrl(value) {
 
 function escapeHtml(value) {
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  return value.replace(/[&<>"']/g, character => entities[character]);
+  return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
 }
 
 export function renderUpdates(updates) {
   const formatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return updates
-    .filter(({ date }) => {
+    .filter(({ date, title }) => {
+      if (typeof title !== 'string' || !title.trim()) return false;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
       const parsed = new Date(`${date}T00:00:00Z`);
       return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
@@ -83,24 +84,36 @@ export function init(doc, site) {
   const trailer = doc.getElementById('trailer');
   if (trailer) {
     const src = trailerEmbedUrl(site.trailer);
-    trailer.replaceChildren();
     trailer.hidden = !src;
     if (src) {
-      const frame = doc.createElement('iframe');
-      frame.src = src;
-      frame.title = 'Sails of Melaka trailer';
-      frame.loading = 'lazy';
-      frame.allowFullscreen = true;
-      trailer.append(frame);
+      const poster = trailer.querySelector('.trailer-frame');
+      const play = trailer.querySelector('[data-trailer-play]');
+      play?.addEventListener('click', () => {
+        const frame = doc.createElement('iframe');
+        frame.src = `${src}?autoplay=1`;
+        frame.title = 'Sails of Melaka trailer';
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+        frame.allowFullscreen = true;
+        poster.replaceChildren(frame);
+        frame.focus();
+      }, { once: true });
     }
   }
+
   const updates = doc.getElementById('updates-list');
   if (updates) updates.innerHTML = renderUpdates(site.updates);
 
+  const view = doc.defaultView;
+  const reduced = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const heroSection = doc.getElementById('hero');
+  if (heroSection) {
+    if (view?.requestAnimationFrame) view.requestAnimationFrame(() => heroSection.classList.add('is-loaded'));
+    else heroSection.classList.add('is-loaded');
+  }
   const reveals = doc.querySelectorAll('[data-reveal]');
   const Observer = doc.defaultView?.IntersectionObserver;
   doc.documentElement.classList.add('js-motion');
-  if (Observer) {
+  if (Observer && !reduced) {
     const observer = new Observer(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -108,10 +121,31 @@ export function init(doc, site) {
           observer.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.14 });
+    }, { threshold: 0.15 });
     for (const element of reveals) observer.observe(element);
   } else {
     for (const element of reveals) element.classList.add('is-visible');
+  }
+
+  const banner = doc.getElementById('banner');
+  const bannerImg = doc.getElementById('bannerImg');
+  if (banner && bannerImg && !reduced) {
+    let ticking = false;
+    view.addEventListener('scroll', () => {
+      if (!ticking) {
+        view.requestAnimationFrame(() => {
+          const rect = banner.getBoundingClientRect();
+          const vh = view.innerHeight || 800;
+          if (rect.bottom > 0 && rect.top < vh) {
+            const progress = (vh - rect.top) / (vh + rect.height);
+            const offset = (progress - 0.5) * -60;
+            bannerImg.style.transform = `translateY(${(-9 + offset * 0.15).toFixed(2)}%)`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
   }
 }
 

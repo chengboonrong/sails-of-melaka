@@ -20,6 +20,3 @@ Run tests with Node 26:
 ```sh
 node --test tests/*.test.mjs
 ```
-
-The plan's `node --test tests/` command fails to discover the directory on
-Node 26.3.1; the glob above selects the test files explicitly.
