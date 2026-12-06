@@ -91,6 +91,11 @@ test('updates are in the HTML, so they show even when the script cannot run, and
   assert.equal(list.replace(/\s*\n\s*/g, ''), renderUpdates(SITE.updates), 'index.html updates out of date: copy them from site-data.js');
 });
 
+test('footer has no development updates link', () => {
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+  assert.ok(!footer.includes('href="#updates"'));
+});
+
 test('work-in-progress gameplay section: labelled loops and stills that exist and stay small', () => {
   const section = html.match(/<section[^>]*id="gameplay"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(section, 'gameplay section');
