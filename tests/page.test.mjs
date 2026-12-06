@@ -29,7 +29,7 @@ test('page uses only allowed external hosts and factual copy', () => {
 
 test('images have honest alternatives, dimensions and existing relative assets', () => {
   const images = [...html.matchAll(/<img\b[^>]*>/g)];
-  assert.equal(images.length, 16);
+  assert.equal(images.length, 10);
   for (const [tag] of images) {
     assert.match(tag, /alt="[^"]+"/);
     assert.match(tag, /width="\d+"/);
@@ -72,13 +72,24 @@ test('reveal hidden selectors require JavaScript motion', () => {
   }
 });
 
+test('illustrations only tell the story; how-it-plays panels show the real game', () => {
+  const art = [...html.matchAll(/<img\b[^>]*src="assets\/(title|intro_\d|ending_\d)\.webp"/g)].map(m => m[1]);
+  assert.deepEqual(art, ['title', 'intro_2', 'title', 'title'], 'hero, intro, (hidden) trailer poster, footer');
+  for (const gone of ['class="banner"', 'class="closing-banner"', 'sp-strip', 'bannerImg']) assert.ok(!html.includes(gone), gone);
+  const features = html.match(/<section class="features">[\s\S]*?<\/section>/)[0];
+  const clips = [...features.matchAll(/<video data-loop tabindex="0" muted loop playsinline preload="none"[^>]*>\s*<source src="(assets\/gp-clip-\d\.mp4)"/g)].map(m => m[1]);
+  assert.deepEqual(clips, ['assets/gp-clip-1.mp4', 'assets/gp-clip-3.mp4']);
+  assert.equal(features.match(/work-in-progress build/g)?.length, 2, 'each panel says it is not final art');
+  for (const n of [1, 2, 3, 4]) assert.equal(html.split(`gp-clip-${n}.mp4`).length - 1, 1, `clip ${n} appears once`);
+});
+
 test('work-in-progress gameplay section: labelled loops and stills that exist and stay small', () => {
   const section = html.match(/<section[^>]*id="gameplay"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(section, 'gameplay section');
   assert.match(section, /Work-in-progress gameplay/i);
   assert.match(section, /not final/i);
   const videos = [...section.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/g)].map(([v]) => v);
-  assert.equal(videos.length, 4);
+  assert.equal(videos.length, 2);
   for (const video of videos) {
     const tag = video.match(/<video\b[^>]*>/)[0];
     for (const attr of ['muted', 'loop', 'playsinline', 'data-loop', 'preload="none"', 'tabindex="0"']) assert.ok(tag.includes(attr), `${attr} in ${tag}`);

@@ -336,22 +336,6 @@ button {
   margin-top: 34px;
 }
 
-/* Full-bleed Banner */
-.banner {
-  width: 100%;
-  height: 775px;
-  overflow: hidden;
-  position: relative;
-  background: var(--img-bg);
-}
-
-.banner img {
-  border: none;
-  height: 118%;
-  transform: translateY(-9%);
-  will-change: transform;
-}
-
 /* Slogan */
 .slogan-section {
   padding: 100px 20px 120px;
@@ -451,24 +435,28 @@ button {
   background: var(--img-bg);
 }
 
-.feature-media img {
-  border: none;
+.feature-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--img-bg);
   transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 800ms ease;
 }
 
-.js-motion .feature-media img {
+.js-motion .feature-media video {
   transform: translateX(40px);
   opacity: 0.2;
 }
 
-.feature-panel.is-mirrored .feature-media img {
+.feature-panel.is-mirrored .feature-media video {
 }
 
-.js-motion .feature-panel.is-mirrored .feature-media img {
+.js-motion .feature-panel.is-mirrored .feature-media video {
   transform: translateX(-40px);
 }
 
-.feature-panel.is-visible .feature-media img {
+.feature-panel.is-visible .feature-media video {
   transform: translateX(0);
   opacity: 1;
 }
@@ -536,27 +524,6 @@ button {
   font-weight: 400;
   letter-spacing: -0.5px;
   color: var(--ink);
-}
-
-.sp-strip {
-  margin-top: 30px;
-  width: 100%;
-  height: 125px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-/* Closing Banner */
-.closing-banner {
-  margin-top: 140px;
-  width: 100%;
-  height: 775px;
-  overflow: hidden;
-  background: var(--img-bg);
-}
-
-.closing-banner img {
-  border: none;
 }
 
 /* Trailer */
@@ -895,10 +862,6 @@ button {
     line-height: 20px;
   }
 
-  .banner {
-    height: 450px;
-  }
-
   .slogan-section {
     padding: 60px 20px;
   }
@@ -964,14 +927,6 @@ button {
     line-height: 32px;
   }
 
-  .sp-strip {
-    height: 90px;
-  }
-
-  .closing-banner {
-    height: 450px;
-  }
-
   .trailer-section {
     padding-top: 100px;
   }
@@ -1034,7 +989,7 @@ button {
   .intro-heading .line-inner,
   .intro-paragraphs,
   .slogan .bracket,
-  .feature-media img,
+  .feature-media video,
   .sp-card.is-right {
     transition: opacity 200ms ease !important;
     transform: none !important;

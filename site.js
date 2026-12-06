@@ -213,27 +213,6 @@ export function init(doc, site) {
   let storage;
   try { storage = view?.localStorage; } catch {}
   initMusic(doc, storage);
-
-  const banner = doc.getElementById('banner');
-  const bannerImg = doc.getElementById('bannerImg');
-  if (banner && bannerImg && !reduced) {
-    let ticking = false;
-    view.addEventListener('scroll', () => {
-      if (!ticking) {
-        view.requestAnimationFrame(() => {
-          const rect = banner.getBoundingClientRect();
-          const vh = view.innerHeight || 800;
-          if (rect.bottom > 0 && rect.top < vh) {
-            const progress = (vh - rect.top) / (vh + rect.height);
-            const offset = (progress - 0.5) * -60;
-            bannerImg.style.transform = `translateY(${(-9 + offset * 0.15).toFixed(2)}%)`;
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }, { passive: true });
-  }
 }
 
 if (typeof document !== 'undefined') init(document, SITE);

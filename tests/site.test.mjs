@@ -128,7 +128,7 @@ test('init observes reveals at threshold 0.15 and unobserves visible entries', (
 });
 
 test('init loads the hero on animation frame and skips reveal observation for reduced motion', () => {
-  const doc = documentStub(['hero', 'banner', 'bannerImg']);
+  const doc = documentStub(['hero']);
   const listeners = [];
   let animate;
   doc.defaultView = {
@@ -143,24 +143,6 @@ test('init loads the hero on animation frame and skips reveal observation for re
   animate();
   assert.equal(doc.slots.hero.classList['is-loaded'], true);
   assert.equal(doc.reveal.classList['is-visible'], true);
-});
-
-test('init preserves the reference banner parallax and throttles scroll frames', () => {
-  const doc = documentStub(['banner', 'bannerImg']);
-  doc.slots.banner.getBoundingClientRect = () => ({ top: 0, bottom: 775, height: 775 });
-  doc.slots.bannerImg.style = {};
-  let scroll;
-  const frames = [];
-  doc.defaultView = {
-    innerHeight: 800,
-    requestAnimationFrame(callback) { frames.push(callback); },
-    addEventListener(event, callback, options) { assert.equal(event, 'scroll'); assert.equal(options.passive, true); scroll = callback; },
-  };
-  init(doc, SITE);
-  scroll(); scroll();
-  assert.equal(frames.length, 1);
-  frames.shift()();
-  assert.equal(doc.slots.bannerImg.style.transform, 'translateY(-9.07%)');
 });
 
 test('init tolerates missing update body, undefined trailer and null link', () => {
