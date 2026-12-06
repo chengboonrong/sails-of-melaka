@@ -23,6 +23,11 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <audio id="music" loop preload="none">
+    <source src="assets/homeward.ogg" type="audio/ogg" />
+    <source src="assets/homeward.m4a" type="audio/mp4" />
+  </audio>
+  <button type="button" class="music-toggle" id="music-toggle" hidden>Music: off</button>
   <!-- Hero -->
   <header class="hero" id="hero">
     <img
@@ -166,6 +171,49 @@
     />
   </section>
 
+  <!-- Work-in-progress gameplay -->
+  <section class="gameplay container" id="gameplay">
+    <div class="trailer-label-row">
+      <span class="trailer-rule" aria-hidden="true"></span>
+      <h2 class="trailer-label">Work-in-progress gameplay</h2>
+      <span class="trailer-rule" aria-hidden="true"></span>
+    </div>
+    <p class="dev-sub gameplay-note">Captured from the current build. The battlefield art is not final. Click or press Enter on a clip to pause it.</p>
+    <div class="gameplay-clips">
+      <figure>
+        <video data-loop tabindex="0" muted loop playsinline preload="none" width="960" height="540" poster="assets/gp-clip-1.jpg" aria-label="Musou sweep cutting a ring through the shadow-puppet horde">
+          <source src="assets/gp-clip-1.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="team-role">Musou finisher through the horde</figcaption>
+      </figure>
+      <figure>
+        <video data-loop tabindex="0" muted loop playsinline preload="none" width="960" height="540" poster="assets/gp-clip-2.jpg" aria-label="The hero striking an enemy officer inside the crowd">
+          <source src="assets/gp-clip-2.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="team-role">An officer in the crowd</figcaption>
+      </figure>
+      <figure>
+        <video data-loop tabindex="0" muted loop playsinline preload="none" width="960" height="540" poster="assets/gp-clip-3.jpg" aria-label="A one-on-one commander duel with a red attack warning on the ground">
+          <source src="assets/gp-clip-3.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="team-role">Commander duel</figcaption>
+      </figure>
+      <figure>
+        <video data-loop tabindex="0" muted loop playsinline preload="none" width="960" height="540" poster="assets/gp-clip-4.jpg" aria-label="Sang Kelembai, the boss, seen from a low angle in the rain">
+          <source src="assets/gp-clip-4.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="team-role">Sang Kelembai</figcaption>
+      </figure>
+    </div>
+    <div class="team-grid gameplay-stills">
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-1.webp" alt="The harbour camp at night, with a junk moored at the jetty" width="1600" height="900" /></figure>
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-2.webp" alt="Ranks of shadow-puppet soldiers outlined in gold" width="1600" height="900" /></figure>
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-3.webp" alt="A musou sweep arcing through the crowd at the market" width="1600" height="900" /></figure>
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-4.webp" alt="A commander duel under a red attack warning" width="1600" height="900" /></figure>
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-5.webp" alt="The hero striking an officer amid the horde" width="1600" height="900" /></figure>
+      <figure class="team-img-wrap"><img loading="lazy" decoding="async" src="assets/gp-still-6.webp" alt="Sang Kelembai looming over the hero" width="1600" height="900" /></figure>
+    </div>
+  </section>
   <!-- Trailer -->
   <section class="trailer-section container" id="trailer" hidden>
     <div class="trailer-label-row">

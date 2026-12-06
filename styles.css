@@ -1044,6 +1044,56 @@ button {
   }
 }
 
+/* Work-in-progress gameplay: built from the trailer label row, cards grid and team grid */
+.gameplay { padding-top: 200px; }
+.gameplay-note { margin-top: 40px; }
+.gameplay-clips {
+  margin-top: 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.gameplay-clips video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--img-bg);
+  border: 1px solid var(--img-border);
+  border-radius: 4px;
+}
+.gameplay figcaption { margin-top: 12px; }
+.gameplay-stills { margin-top: 60px; }
+.gameplay-stills .team-img-wrap { aspect-ratio: 16 / 9; }
+
+@media (max-width: 800px) {
+  .gameplay { padding-top: 100px; }
+  .gameplay-clips { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+  .gameplay-stills { margin-top: 40px; }
+}
+
+/* Music toggle: the beta button's look, fixed in the corner */
+.music-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 50;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--gold-sc);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--gold-cap);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: border-color 180ms ease;
+}
+.music-toggle:hover { border-color: var(--gold-cap); }
+.music-toggle:focus-visible { outline: 2px solid var(--gold-cap); outline-offset: 4px; }
+
 [hidden] { display: none !important; }
 #hero-action { display: inline-flex; align-items: center; }
 #hero-action a + a { margin-left: 12px; }

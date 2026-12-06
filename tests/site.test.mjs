@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeUrl, heroAction, followLinks, trailerEmbedUrl, renderUpdates, init } from '../site.js';
+import { normalizeUrl, heroAction, followLinks, trailerEmbedUrl, renderUpdates, init, initMusic } from '../site.js';
 import { SITE } from '../site-data.js';
 
 const seeds = [
@@ -74,7 +74,7 @@ function documentStub(ids = []) {
     slots.trailer.parts = { '.trailer-frame': frame, '[data-trailer-play]': play };
   }
   const reveal = element('section');
-  return { slots, reveal, documentElement: element('html'), createElement: element, getElementById: id => slots[id] ?? null, querySelectorAll: () => [reveal] };
+  return { slots, reveal, documentElement: element('html'), createElement: element, getElementById: id => slots[id] ?? null, querySelectorAll: selector => (selector === '[data-reveal]' ? [reveal] : []) };
 }
 
 test('init skips missing slots and reveals content without an observer', () => {
@@ -179,4 +179,200 @@ test('URL helpers accept non-string values and update bodies are stringified', (
     assert.equal(trailerEmbedUrl(value), null);
   }
   assert.match(renderUpdates([{ date: '2026-12-07', title: 'x', body: 42 }]), /<p>42<\/p>/);
+});
+
+function clipStub({ reduced, observer }) {
+  const plays = [];
+  const video = { controls: false, paused: true, addEventListener() {}, play() { plays.push('play'); return Promise.resolve(); }, pause() { plays.push('pause'); } };
+  let callback;
+  const doc = {
+    documentElement: { classList: { add() {} } },
+    getElementById: () => null,
+    querySelectorAll: selector => (selector === 'video[data-loop]' ? [video] : []),
+    defaultView: {
+      matchMedia: () => ({ matches: reduced }),
+      IntersectionObserver: observer ? class { constructor(fn) { callback = fn; } observe() {} unobserve() {} } : undefined,
+    },
+  };
+  return { doc, video, plays, fire: isIntersecting => callback([{ target: video, isIntersecting }]) };
+}
+
+test('gameplay loops play only while visible', () => {
+  const { doc, video, plays, fire } = clipStub({ reduced: false, observer: true });
+  init(doc, SITE);
+  assert.deepEqual(plays, []);
+  fire(true);
+  fire(false);
+  assert.deepEqual(plays, ['play', 'pause']);
+  assert.equal(video.controls, false);
+});
+
+test('gameplay loops never autoplay for reduced motion or without an observer; controls are shown', () => {
+  for (const options of [{ reduced: true, observer: true }, { reduced: false, observer: false }]) {
+    const { doc, video, plays } = clipStub(options);
+    init(doc, SITE);
+    assert.deepEqual(plays, []);
+    assert.equal(video.controls, true);
+  }
+});
+
+function musicStub({ stored = null, allowed = true, pending = false } = {}) {
+  const listeners = {};
+  const store = { value: stored, getItem() { return this.value; }, setItem(_, v) { this.value = v; } };
+  const audio = {
+    paused: true, handlers: {}, calls: 0, settle: null,
+    addEventListener(e, fn) { this.handlers[e] = fn; },
+    emit(e) { this.handlers[e]?.(); },
+    play() {
+      this.calls += 1;
+      if (pending) {
+        this.paused = false; // a pending play() already reports paused === false
+        return new Promise((resolve, reject) => { this.settle = ok => (ok ? (this.emit('play'), resolve()) : (this.paused = true, reject(new Error('AbortError')))); });
+      }
+      if (!allowed) return Promise.reject(new Error('NotAllowedError'));
+      this.paused = false; this.emit('play'); return Promise.resolve();
+    },
+    pause() { this.paused = true; this.emit('pause'); },
+  };
+  const toggle = { textContent: '', hidden: true, addEventListener(e, fn) { this.click = fn; } };
+  const doc = {
+    getElementById: id => ({ music: audio, 'music-toggle': toggle })[id] ?? null,
+    addEventListener(e, fn) { listeners[e] = fn; },
+    removeEventListener(e, fn) { if (listeners[e] === fn) delete listeners[e]; },
+  };
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  return { doc, audio, toggle, store, listeners, tick, allow() { allowed = true; } };
+}
+
+test('music autoplays when allowed: label follows playback and no gesture listeners remain', async () => {
+  const { doc, audio, toggle, store, listeners } = musicStub();
+  await initMusic(doc, store);
+  assert.equal(audio.paused, false);
+  assert.equal(toggle.textContent, 'Music: on');
+  assert.equal(toggle.hidden, false);
+  assert.deepEqual(Object.keys(listeners), []);
+});
+
+test('blocked autoplay waits for a real gesture (click or key), ignores Tab/Escape, survives failed tries', async () => {
+  const m = musicStub({ allowed: false });
+  await initMusic(m.doc, m.store);
+  assert.equal(m.toggle.textContent, 'Music: off');
+  assert.ok(m.listeners.click && m.listeners.keydown);
+  assert.equal(m.listeners.pointerdown, undefined);
+  const before = m.audio.calls;
+  m.listeners.keydown({ type: 'keydown', key: 'Tab' });
+  m.listeners.keydown({ type: 'keydown', key: 'Escape' });
+  m.listeners.keydown({ type: 'keydown', key: 'c', metaKey: true });
+  m.listeners.click({ type: 'click', target: { matches: s => s === 'video[data-loop]' } });
+  assert.equal(m.audio.calls, before, 'Tab, Escape, shortcuts and clip clicks do not start music');
+  m.listeners.click({ type: 'click' }); // still blocked
+  await m.tick();
+  assert.ok(m.listeners.click && m.listeners.keydown, 'listeners kept after a refused play');
+  m.allow();
+  m.listeners.click({ type: 'click' });
+  await m.tick();
+  assert.equal(m.audio.paused, false);
+  assert.equal(m.toggle.textContent, 'Music: on');
+  assert.deepEqual(Object.keys(m.listeners), []);
+});
+
+test('a click on the toggle itself is left to the toggle', async () => {
+  const m = musicStub({ allowed: false });
+  await initMusic(m.doc, m.store);
+  const before = m.audio.calls;
+  m.listeners.click({ type: 'click', target: m.toggle });
+  assert.equal(m.audio.calls, before);
+});
+
+test('the toggle stops music and remembers it; a stored "off" prevents autoplay; toggling on is remembered', async () => {
+  const first = musicStub();
+  await initMusic(first.doc, first.store);
+  first.toggle.click();
+  assert.equal(first.audio.paused, true);
+  assert.equal(first.store.value, 'off');
+  assert.equal(first.toggle.textContent, 'Music: off');
+  const second = musicStub({ stored: 'off' });
+  await initMusic(second.doc, second.store);
+  assert.equal(second.audio.calls, 0);
+  assert.deepEqual(Object.keys(second.listeners), []);
+  second.toggle.click();
+  await second.tick();
+  assert.equal(second.audio.paused, false);
+  assert.equal(second.store.value, 'on');
+});
+
+test('pressing the toggle while autoplay is pending turns music off for good', async () => {
+  const m = musicStub({ pending: true });
+  const done = initMusic(m.doc, m.store);
+  await m.tick();
+  m.toggle.click(); // paused === false while pending, so this is "turn off"
+  m.audio.settle(false);
+  await done;
+  assert.equal(m.audio.paused, true);
+  assert.equal(m.store.value, 'off');
+  assert.deepEqual(Object.keys(m.listeners), []);
+  assert.equal(m.toggle.textContent, 'Music: off');
+});
+
+test('a pause from outside the page (call, media keys) updates the label', async () => {
+  const m = musicStub();
+  await initMusic(m.doc, m.store);
+  m.audio.pause();
+  assert.equal(m.toggle.textContent, 'Music: off');
+});
+
+test('music survives storage that throws and a page without the player', async () => {
+  const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
+  const m = musicStub();
+  await initMusic(m.doc, broken);
+  assert.equal(m.audio.paused, false);
+  m.toggle.click();
+  assert.equal(m.audio.paused, true);
+  await assert.doesNotReject(initMusic({ getElementById: () => null, addEventListener() {} }, broken));
+});
+
+function videoStub({ playRejects = false } = {}) {
+  let callback;
+  const video = {
+    paused: true, controls: false, handlers: {},
+    addEventListener(e, fn) { this.handlers[e] = fn; },
+    play() { if (playRejects) return Promise.reject(new Error('NotAllowedError')); this.paused = false; return Promise.resolve(); },
+    pause() { this.paused = true; },
+  };
+  const doc = {
+    documentElement: { classList: { add() {} } },
+    getElementById: () => null,
+    querySelectorAll: selector => (selector === 'video[data-loop]' ? [video] : []),
+    defaultView: { matchMedia: () => ({ matches: false }), IntersectionObserver: class { constructor(fn) { callback = fn; } observe() {} unobserve() {} } },
+  };
+  return { doc, video, fire: isIntersecting => callback([{ target: video, isIntersecting }]) };
+}
+
+test('a clip can be paused by click or Enter and stays paused when scrolled back into view', async () => {
+  const { doc, video, fire } = videoStub();
+  init(doc, SITE);
+  fire(true);
+  assert.equal(video.paused, false);
+  video.handlers.click();
+  assert.equal(video.paused, true);
+  fire(false);
+  fire(true);
+  assert.equal(video.paused, true);
+  let prevented = false;
+  video.handlers.keydown({ key: ' ', preventDefault() { prevented = true; } });
+  assert.equal(video.paused, false);
+  assert.ok(prevented, 'Space must not scroll the page');
+  video.handlers.keydown({ key: 'Enter', preventDefault() {} });
+  assert.equal(video.paused, true);
+});
+
+test('a clip whose play() is refused gets controls instead of freezing', async () => {
+  const { doc, video, fire } = videoStub({ playRejects: true });
+  init(doc, SITE);
+  fire(true);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(video.controls, true);
+  video.paused = false; // the browser's own control started it
+  video.handlers.click();
+  assert.equal(video.paused, false, 'native controls are not fought by the click handler');
 });

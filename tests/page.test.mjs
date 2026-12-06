@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 
 const read = name => existsSync(name) ? readFileSync(name, 'utf8') : '';
 const html = read('index.html');
@@ -29,7 +29,7 @@ test('page uses only allowed external hosts and factual copy', () => {
 
 test('images have honest alternatives, dimensions and existing relative assets', () => {
   const images = [...html.matchAll(/<img\b[^>]*>/g)];
-  assert.equal(images.length, 10);
+  assert.equal(images.length, 16);
   for (const [tag] of images) {
     assert.match(tag, /alt="[^"]+"/);
     assert.match(tag, /width="\d+"/);
@@ -70,4 +70,40 @@ test('reveal hidden selectors require JavaScript motion', () => {
       assert.ok(selector.trim().startsWith('.js-motion'), selector);
     }
   }
+});
+
+test('work-in-progress gameplay section: labelled loops and stills that exist and stay small', () => {
+  const section = html.match(/<section[^>]*id="gameplay"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(section, 'gameplay section');
+  assert.match(section, /Work-in-progress gameplay/i);
+  assert.match(section, /not final/i);
+  const videos = [...section.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/g)].map(([v]) => v);
+  assert.equal(videos.length, 4);
+  for (const video of videos) {
+    const tag = video.match(/<video\b[^>]*>/)[0];
+    for (const attr of ['muted', 'loop', 'playsinline', 'data-loop', 'preload="none"', 'tabindex="0"']) assert.ok(tag.includes(attr), `${attr} in ${tag}`);
+    assert.doesNotMatch(tag, /\bautoplay\b/);
+    assert.match(tag, /poster="assets\/gp-[^"]+\.jpg"/);
+    assert.match(tag, /aria-label="[^"]+"/);
+    const src = video.match(/<source src="(assets\/gp-[^"]+\.mp4)" type="video\/mp4"/)?.[1];
+    assert.ok(src && existsSync(src), video);
+    assert.ok(statSync(src).size <= 3 * 1024 * 1024, `${src} over 3 MB`);
+  }
+  const stills = [...section.matchAll(/<img\b[^>]*>/g)].map(([i]) => i);
+  assert.equal(stills.length, 6);
+  for (const still of stills) assert.match(still, /loading="lazy"/);
+});
+
+test('music: looping Homeward track in two formats, toggle hidden until JavaScript runs', () => {
+  const audio = html.match(/<audio\b[^>]*id="music"[^>]*>[\s\S]*?<\/audio>/)?.[0] ?? '';
+  assert.ok(audio, 'audio#music');
+  assert.match(audio, /\bloop\b/);
+  assert.doesNotMatch(audio.match(/<audio\b[^>]*>/)[0], /\bautoplay\b/);
+  for (const [file, type] of [['assets/homeward.ogg', 'audio/ogg'], ['assets/homeward.m4a', 'audio/mp4']]) {
+    assert.match(audio, new RegExp(`<source src="${file}" type="${type}"`));
+    assert.ok(existsSync(file) && statSync(file).size < 1024 * 1024, file);
+  }
+  assert.match(html, /<body>\s*<audio id="music" loop preload="none">/, 'player sits at the very start of the page');
+  assert.match(html, /<button type="button" class="music-toggle" id="music-toggle" hidden>Music: off<\/button>/);
+  assert.ok(!html.includes('aria-pressed'), 'the label alone carries the state');
 });
