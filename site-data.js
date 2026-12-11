@@ -1,5 +1,5 @@
 export const SITE = {
-  links: { beta: '', appStore: '', googlePlay: '', discord: '', x: '', youtube: '' },
+  links: { beta: 'https://testflight.apple.com/join/GUDQn2ar', appStore: '', googlePlay: '', discord: '', x: '', youtube: '' },
   trailer: '', // YouTube ID or URL; empty hides the trailer.
   updates: [
     {
@@ -16,6 +16,11 @@ export const SITE = {
       date: '2026-12-06',
       title: 'Gamepad support',
       body: 'Chapter One now plays with a gamepad as well as touch.',
+    },
+    {
+      date: '2026-12-11',
+      title: 'The iPhone beta is open',
+      body: 'The first build is on TestFlight for iPhone, open to the first 100 testers. Android follows.',
     },
   ],
 };

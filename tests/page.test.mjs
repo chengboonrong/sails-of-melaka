@@ -22,7 +22,7 @@ test('page uses only allowed external hosts and factual copy', () => {
   assert.doesNotMatch(content + css, /chengboonrong\.github\.io/i);
   for (const [url] of (html + css).matchAll(/https:\/\/[^\s"'<>;)]+/g)) {
     if (new URL(url).hostname === 'chengboonrong.github.io') continue;
-    assert.ok(['fonts.googleapis.com', 'fonts.gstatic.com', 'www.youtube-nocookie.com'].includes(new URL(url).hostname), url);
+    assert.ok(['fonts.googleapis.com', 'fonts.gstatic.com', 'www.youtube-nocookie.com', 'testflight.apple.com'].includes(new URL(url).hostname), url);
   }
   const text = html.replace(/<[^>]*>/g, '');
   assert.doesNotMatch(text, /300|pre-order|multiplayer|release date|Steam|web version/i);
@@ -59,7 +59,8 @@ test('page exposes slots, metadata and safe static fallbacks', () => {
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /<section[^>]*id="trailer"[^>]*hidden/);
   assert.match(html, /data-trailer-play/);
-  assert.match(html, /id="updates-list">[\s\S]*Gamepad support[\s\S]*The Chapter One preview is playable end to end[\s\S]*Direction set/);
+  assert.match(html, /id="updates-list">[\s\S]*The iPhone beta is open[\s\S]*Gamepad support[\s\S]*The Chapter One preview is playable end to end[\s\S]*Direction set/);
+  assert.ok(html.includes(`id="hero-action"><a href="${SITE.links.beta}">Join the beta</a>`), 'static hero link out of date: copy SITE.links.beta');
   assert.match(html, /<script type="module" src="site.js"><\/script>/);
 });
 
@@ -89,6 +90,18 @@ test('updates are in the HTML, so they show even when the script cannot run, and
   const list = html.match(/id="updates-list">([\s\S]*?)\n    <\/div>/)[1];
   assert.ok(!list.includes('noscript'));
   assert.equal(list.replace(/\s*\n\s*/g, ''), renderUpdates(SITE.updates), 'index.html updates out of date: copy them from site-data.js');
+});
+
+test('privacy page exists, is linked from the footer and uses only local assets and fonts', () => {
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+  assert.match(footer, /href="privacy\/"/);
+  const privacy = read('privacy/index.html');
+  assert.match(privacy, /<title>Privacy · Sails of Melaka<\/title>/);
+  assert.match(privacy, /does not collect or send any personal data/);
+  for (const [, value] of privacy.matchAll(/\b(?:src|href)="([^"]*)"/g)) {
+    if (value.startsWith('https://')) assert.ok(['fonts.googleapis.com', 'fonts.gstatic.com', 'chengboonrong.github.io'].includes(new URL(value).hostname), value);
+    else assert.ok(value === '../' || existsSync(new URL(value, 'file://' + process.cwd() + '/privacy/').pathname), value);
+  }
 });
 
 test('footer has no development updates link', () => {

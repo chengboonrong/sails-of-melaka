@@ -7,6 +7,7 @@ const seeds = [
   { date: '2026-12-04', title: 'Direction set', body: 'Sails of Melaka will be released chapter by chapter, with no gacha. Each run is aiming for six to eight minutes.' },
   { date: '2026-12-05', title: 'The Chapter One preview is playable end to end', body: "Three waves at the docks, the market, the outer gate and the duel with Sang Kelembai, closing on the fleet's return to harbour." },
   { date: '2026-12-06', title: 'Gamepad support', body: 'Chapter One now plays with a gamepad as well as touch.' },
+  { date: '2026-12-11', title: 'The iPhone beta is open', body: 'The first build is on TestFlight for iPhone, open to the first 100 testers. Android follows.' },
 ];
 
 test('URLs are trimmed and require HTTPS', () => {
@@ -59,8 +60,8 @@ test('updates skip malformed and impossible dates, accepting real leap days', ()
   }
 });
 
-test('SITE has exactly the agreed seed data and empty links and trailer', () => {
-  assert.deepEqual(SITE, { links: { beta: '', appStore: '', googlePlay: '', discord: '', x: '', youtube: '' }, trailer: '', updates: seeds });
+test('SITE has exactly the agreed updates, the TestFlight beta link and no trailer', () => {
+  assert.deepEqual(SITE, { links: { beta: 'https://testflight.apple.com/join/GUDQn2ar', appStore: '', googlePlay: '', discord: '', x: '', youtube: '' }, trailer: '', updates: seeds });
 });
 
 function documentStub(ids = []) {
@@ -85,7 +86,7 @@ test('init skips missing slots and reveals content without an observer', () => {
 
 test('init fills slots safely and hides empty follow and trailer', () => {
   const doc = documentStub(['hero-action', 'follow', 'trailer', 'updates-list']);
-  init(doc, SITE);
+  init(doc, { ...SITE, links: {} });
   assert.equal(doc.slots['hero-action'].children[0].tag, 'span');
   assert.equal(doc.slots['hero-action'].children[0].textContent, 'Beta coming soon');
   assert.equal(doc.slots.follow.hidden, true);
